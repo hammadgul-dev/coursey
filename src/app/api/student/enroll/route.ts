@@ -2,11 +2,15 @@ import {prisma} from "@/lib/prisma"
 import {fail, ok, serverError} from "@/lib/api"
 import {requireRole} from "@/lib/session"
 import {courseIdBodySchema} from "@/validations/course"
+import {checkRate} from "@/lib/ratelimit"
 
 export async function POST(req: Request) {
   try {
     let {error, user} = await requireRole(["STUDENT"])
     if (error) return error
+
+    let limit = await checkRate("rl:enroll:user:" + (user?.id || ""), 20, 3600)
+    if (!limit.allowed) return fail(limit.message, 429)
 
     let body: any = await req.json().catch(() => null)
     if (!body) return fail("Invalid Request", 400)
