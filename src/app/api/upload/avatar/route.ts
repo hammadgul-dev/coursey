@@ -3,6 +3,7 @@ import {fail, ok, serverError} from "@/lib/api"
 import {requireRole} from "@/lib/session"
 import {readImage} from "@/lib/image"
 import {deleteImage, uploadImage} from "@/lib/cloudinary"
+import {checkRate} from "@/lib/ratelimit"
 
 let folder = "coursey/coursey-image"
 
@@ -13,6 +14,9 @@ export async function POST(req: Request) {
 
     let userId = user?.id || ""
     if (!userId) return fail("Unauthorized", 401)
+
+    let limit = await checkRate("rl:avatar:user:" + userId, 10, 3600)
+    if (!limit.allowed) return fail(limit.message, 429)
 
     let {error: imgError, buffer} = await readImage(req, 2 * 1024 * 1024)
     if (imgError || !buffer) return fail(imgError || "Invalid Request", 400)
