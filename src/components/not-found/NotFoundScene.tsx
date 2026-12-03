@@ -4,7 +4,7 @@ import {useEffect} from "react"
 import {motion, useMotionValue, useSpring, useTransform} from "framer-motion"
 import {BookOpen, Search, HelpCircle} from "lucide-react"
 
-export default function NotFoundScene() {
+export default function NotFoundScene({label = "404"}: any) {
   let x = useMotionValue(0)
   let y = useMotionValue(0)
   let sx = useSpring(x, {stiffness: 110, damping: 16})
@@ -40,7 +40,7 @@ export default function NotFoundScene() {
         style={{x: digitX, y: digitY}}
         className="pointer-events-none absolute select-none text-[8.5rem] font-extrabold leading-none tracking-tighter text-indigo-600/10 sm:text-[15rem] dark:text-indigo-500/15"
       >
-        404
+        {label}
       </motion.span>
 
       <motion.div
