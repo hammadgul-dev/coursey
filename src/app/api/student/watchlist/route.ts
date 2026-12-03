@@ -2,6 +2,7 @@ import {prisma} from "@/lib/prisma"
 import {fail, ok, serverError} from "@/lib/api"
 import {requireRole} from "@/lib/session"
 import {courseIdBodySchema} from "@/validations/course"
+import {checkRate} from "@/lib/ratelimit"
 
 export async function GET() {
   try {
@@ -86,6 +87,13 @@ export async function POST(req: Request) {
     let {error, user} = await requireRole(["STUDENT"])
     if (error) return error
 
+    let limit = await checkRate(
+      "rl:watchlist:user:" + (user?.id || ""),
+      60,
+      3600,
+    )
+    if (!limit.allowed) return fail(limit.message, 429)
+
     let body: any = await req.json().catch(() => null)
     if (!body) return fail("Invalid Request", 400)
 
@@ -125,6 +133,13 @@ export async function DELETE(req: Request) {
   try {
     let {error, user} = await requireRole(["STUDENT"])
     if (error) return error
+
+    let limit = await checkRate(
+      "rl:watchlist:user:" + (user?.id || ""),
+      60,
+      3600,
+    )
+    if (!limit.allowed) return fail(limit.message, 429)
 
     let body: any = await req.json().catch(() => null)
     if (!body) return fail("Invalid Request", 400)
