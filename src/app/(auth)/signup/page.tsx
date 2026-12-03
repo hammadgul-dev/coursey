@@ -5,13 +5,6 @@ import toast from "react-hot-toast"
 import {motion} from "framer-motion"
 import {Check, Eye, EyeOff, GraduationCap, PencilLine} from "lucide-react"
 import {useRouter} from "next/navigation"
-import {signIn, getSession} from "next-auth/react"
-
-let dashboards: Record<string, string> = {
-  STUDENT: "/student-dashboard",
-  INSTRUCTOR: "/instructor-dashboard",
-  ADMIN: "/admin-dashboard",
-}
 
 let roles = [
   {id: "student", label: "Student", icon: GraduationCap},
@@ -270,11 +263,19 @@ export default function SignupPage() {
           </button>
           <span>
             I agree to the{" "}
-            <Link href="#" className="text-[#4F46E5] hover:underline">
+            <Link
+              href="/terms"
+              target="_blank"
+              className="text-[#4F46E5] hover:underline"
+            >
               Terms
             </Link>{" "}
             &{" "}
-            <Link href="#" className="text-[#4F46E5] hover:underline">
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="text-[#4F46E5] hover:underline"
+            >
               Privacy Policy
             </Link>
           </span>
