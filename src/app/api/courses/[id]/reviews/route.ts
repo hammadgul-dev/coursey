@@ -4,6 +4,7 @@ import {requireRole} from "@/lib/session"
 import {idSchema, reviewSchema} from "@/validations/course"
 import {reviewsQuerySchema} from "@/validations/review"
 import {getReviewsPage} from "@/lib/reviews"
+import {checkRate} from "@/lib/ratelimit"
 
 export async function POST(
   req: Request,
@@ -12,6 +13,9 @@ export async function POST(
   try {
     let {error, user} = await requireRole(["STUDENT"])
     if (error) return error
+
+    let limit = await checkRate("rl:review:user:" + (user?.id || ""), 10, 3600)
+    if (!limit.allowed) return fail(limit.message, 429)
 
     let {id} = await params
     let parsedId = idSchema.safeParse(id)
