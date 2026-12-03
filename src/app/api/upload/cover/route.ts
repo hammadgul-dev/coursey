@@ -4,6 +4,7 @@ import {requireRole} from "@/lib/session"
 import {readImage} from "@/lib/image"
 import {coverFolder, deleteImage, uploadImage} from "@/lib/cloudinary"
 import {idSchema} from "@/validations/course"
+import {checkRate} from "@/lib/ratelimit"
 
 let editable = ["DRAFT", "REJECTED"] as any
 
@@ -34,6 +35,9 @@ export async function POST(req: Request) {
 
     let found = await getCourse(req, user?.id || "")
     if (found.error || !found.course) return found.error
+
+    let limit = await checkRate("rl:cover:user:" + (user?.id || ""), 15, 3600)
+    if (!limit.allowed) return fail(limit.message, 429)
 
     let {error: imgError, buffer} = await readImage(req, 3 * 1024 * 1024)
     if (imgError || !buffer) return fail(imgError || "Invalid Request", 400)
