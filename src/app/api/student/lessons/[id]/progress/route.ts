@@ -2,6 +2,7 @@ import {prisma} from "@/lib/prisma"
 import {fail, ok, serverError} from "@/lib/api"
 import {requireRole} from "@/lib/session"
 import {idSchema} from "@/validations/course"
+import {checkRate} from "@/lib/ratelimit"
 
 export async function POST(
   req: Request,
@@ -10,6 +11,13 @@ export async function POST(
   try {
     let {error, user} = await requireRole(["STUDENT"])
     if (error) return error
+
+    let limit = await checkRate(
+      "rl:progress:user:" + (user?.id || ""),
+      120,
+      3600,
+    )
+    if (!limit.allowed) return fail(limit.message, 429)
 
     let {id} = await params
     let parsedId = idSchema.safeParse(id)
