@@ -1,30 +1,34 @@
 "use client"
 
 import {motion} from "framer-motion"
-import {BookOpen, Users, GraduationCap} from "lucide-react"
+import {BookOpen, Sparkles, ShieldCheck} from "lucide-react"
 
-const stats = [
+let stats = [
   {
-    label: "450+ Courses",
+    label: "Text-First Courses",
     sub: "Bite-sized, reading-first modules",
     icon: BookOpen,
   },
-  {label: "85,000+ Students", sub: "Active readers worldwide", icon: Users},
   {
-    label: "1,200+ Instructors",
-    sub: "Industry engineers & researchers",
-    icon: GraduationCap,
+    label: "AI Study Helpers",
+    sub: "Chat, summary and quiz for every lesson",
+    icon: Sparkles,
+  },
+  {
+    label: "Admin-Reviewed Content",
+    sub: "Every course is checked before it goes live",
+    icon: ShieldCheck,
   },
 ]
 
-const container = {
+let container = {
   hidden: {},
   show: {
     transition: {staggerChildren: 0.15},
   },
 }
 
-const item = {
+let item = {
   hidden: {opacity: 0, y: 24},
   show: {
     opacity: 1,
@@ -44,7 +48,7 @@ export default function Stats() {
         className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-6"
       >
         {stats.map((stat) => {
-          const Icon = stat.icon
+          let Icon = stat.icon
           return (
             <motion.div
               key={stat.label}
