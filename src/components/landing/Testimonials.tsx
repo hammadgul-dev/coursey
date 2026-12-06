@@ -1,37 +1,34 @@
 "use client"
 
 import {motion} from "framer-motion"
-import {Quote, UserRound} from "lucide-react"
+import {Clock, MessageCircle, PenLine} from "lucide-react"
 
-const testimonials = [
+let points = [
   {
-    quote:
-      "Coursey completely changed how I study. No more scrubbing through hour-long videos to find one explanation — I just read, and the AI answers my doubts instantly.",
-    name: "John Doe",
-    role: "Student",
+    title: "Read At Your Own Pace",
+    text: "No video timelines. Open a lesson, read, pause, and come back anytime. Your progress is saved lesson by lesson.",
+    icon: Clock,
   },
   {
-    quote:
-      "As an instructor, publishing a course here took a fraction of the time video platforms need. The review process was smooth and the AI moderation feedback was genuinely useful.",
-    name: "Emily Carter",
-    role: "Instructor",
+    title: "Ask Your Lesson",
+    text: "Stuck on a paragraph? Chat with the AI about the lesson you are reading, or get a quick summary and a practice quiz.",
+    icon: MessageCircle,
   },
   {
-    quote:
-      "I retain information so much better reading at my own pace. The progress tracking down to the paragraph level is a small detail that makes a huge difference.",
-    name: "Michael Johnson",
-    role: "Student",
+    title: "Teach With AI Help",
+    text: "Instructors can draft lessons, outlines and checkpoints with AI, then review everything before submitting for approval.",
+    icon: PenLine,
   },
 ]
 
-const container = {
+let container = {
   hidden: {},
   show: {
     transition: {staggerChildren: 0.15},
   },
 }
 
-const item = {
+let item = {
   hidden: {opacity: 0, y: 24},
   show: {
     opacity: 1,
@@ -50,7 +47,7 @@ export default function Testimonials() {
         transition={{duration: 0.5}}
         className="text-3xl font-bold text-center mb-10"
       >
-        What Learners Say
+        Built For Focused Learning
       </motion.h2>
 
       <motion.div
@@ -60,28 +57,25 @@ export default function Testimonials() {
         viewport={{once: true}}
         className="grid md:grid-cols-3 gap-6"
       >
-        {testimonials.map((t) => (
-          <motion.div
-            key={t.name}
-            variants={item}
-            whileHover={{y: -6}}
-            className="bg-card border border-border rounded-xl p-6 transition-colors duration-200 hover:border-primary/40"
-          >
-            <Quote className="w-6 h-6 text-primary/30 mb-3" />
-            <p className="text-text-secondary text-sm text-justify mb-5">
-              {t.quote}
-            </p>
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                <UserRound className="w-4 h-4" />
+        {points.map((p) => {
+          let Icon = p.icon
+          return (
+            <motion.div
+              key={p.title}
+              variants={item}
+              whileHover={{y: -6}}
+              className="bg-card border border-border rounded-xl p-6 transition-colors duration-200 hover:border-primary/40"
+            >
+              <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-4">
+                <Icon className="w-5 h-5" />
               </div>
-              <div>
-                <p className="font-semibold text-sm">{t.name}</p>
-                <p className="text-text-muted text-xs">{t.role}</p>
-              </div>
-            </div>
-          </motion.div>
-        ))}
+              <p className="font-semibold mb-2">{p.title}</p>
+              <p className="text-text-secondary text-sm text-justify">
+                {p.text}
+              </p>
+            </motion.div>
+          )
+        })}
       </motion.div>
     </section>
   )
