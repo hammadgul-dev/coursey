@@ -43,8 +43,8 @@ export default async function CoursesPage({
       <div className="mb-5 flex flex-col items-center text-center animate-in fade-in slide-in-from-bottom-2 duration-500">
         <h1 className="mb-2 text-3xl font-bold sm:text-4xl">Browse Courses</h1>
         <p className="max-w-2xl text-muted-foreground mx-auto">
-          Explore text-first courses written and verified by actual
-          practitioners. Zero video fluff, distraction-free reading, and instant
+          Explore text-first courses written by instructors and reviewed by our
+          admin team. Zero video fluff, distraction-free reading, and
           interactive code checkpoints.
         </p>
       </div>
