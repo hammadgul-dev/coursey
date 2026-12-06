@@ -31,7 +31,7 @@ export default function Hero() {
           <span className="text-indigo-600 dark:text-indigo-400">
             Learn Anything
           </span>
-          , One Lesson at a Time
+          , One Lesson At A Time
         </motion.h1>
         <motion.p
           initial={{opacity: 0, y: 20}}
@@ -62,7 +62,7 @@ export default function Hero() {
             </Link>
           ) : (
             <Link href="/signup" className={secondaryCls}>
-              Become an Instructor
+              Become An Instructor
             </Link>
           )}
         </motion.div>
