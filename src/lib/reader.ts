@@ -6,10 +6,11 @@ export async function getReaderData(
   userId?: string | null,
 ) {
   let course: any = await prisma.course.findFirst({
-    where: {id: courseId, status: "PUBLISHED"},
+    where: {id: courseId},
     select: {
       id: true,
       title: true,
+      status: true,
       instructorId: true,
       modules: {
         orderBy: {position: "asc"},
@@ -43,7 +44,10 @@ export async function getReaderData(
     enrolled = !!enrollment
   }
 
-  let privileged = role === "ADMIN" || course.instructorId === userId
+  let isOwner = !!userId && course.instructorId === userId
+  let privileged = role === "ADMIN" || isOwner
+  if (course.status !== "PUBLISHED" && !privileged) return null
+
   let hasAccess = enrolled || privileged
 
   let flat: any[] = []
@@ -100,6 +104,6 @@ export async function getReaderData(
     content: lesson?.content || "",
     checkpoints: lesson?.checkpoints || [],
     doneIds,
-    canTrack: role === "STUDENT" && enrolled,
+    canTrack: role === "STUDENT" && enrolled && course.status === "PUBLISHED",
   }
 }
