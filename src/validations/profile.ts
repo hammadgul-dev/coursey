@@ -10,12 +10,12 @@ export let profileSchema = z.strictObject({
   headline: z
     .string()
     .trim()
-    .max(100, "Headline Must Be At Most 100 Characters")
+    .max(80, "Headline Must Be At Most 80 Characters")
     .optional(),
   bio: z
     .string()
     .trim()
-    .max(500, "Bio Must Be At Most 500 Characters")
+    .max(300, "Bio Must Be At Most 300 Characters")
     .optional(),
 })
 
