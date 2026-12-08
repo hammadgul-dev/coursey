@@ -79,11 +79,7 @@ function GoogleIcon() {
 export default function LoginPage() {
   let router = useRouter()
   let [loading, setLoading] = useState(false)
-  let [form, setForm] = useState<any>({
-    email: "",
-    password: "",
-    remember: false,
-  })
+  let [form, setForm] = useState<any>({email: "", password: ""})
 
   let set = (k: string, v: any) => setForm({...form, [k]: v})
 
@@ -186,40 +182,8 @@ export default function LoginPage() {
 
         <motion.div
           variants={item}
-          className="flex items-center justify-between text-xs"
+          className="flex items-center justify-end text-xs"
         >
-          <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={form.remember}
-              onClick={() => set("remember", !form.remember)}
-              className={`flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-md border transition-all duration-200 active:scale-90 ${
-                form.remember
-                  ? "border-[#4F46E5] bg-[#4F46E5]"
-                  : "border-border hover:border-[#4F46E5]/60"
-              }`}
-            >
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 12 12"
-                className={`transition-all duration-200 ${
-                  form.remember ? "scale-100 opacity-100" : "scale-0 opacity-0"
-                }`}
-              >
-                <path
-                  d="M2 6l3 3 5-6"
-                  stroke="white"
-                  strokeWidth="2"
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            Remember me
-          </label>
           <Link
             href="/forgot-password"
             className="font-medium text-[#4F46E5] hover:underline"
