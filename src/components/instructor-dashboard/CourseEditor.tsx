@@ -262,6 +262,20 @@ export default function CourseEditor({course}: any) {
         allLessons.length > 0 &&
         allLessons.every((l: any) => (l?.content || "").trim()),
     },
+    {label: "Cover Image Added", ok: !!cover},
+    {
+      label: "No Default Titles Left",
+      ok:
+        modList.length > 0 &&
+        modList.every(
+          (m: any) =>
+            (m?.title || "").trim().toLowerCase() !== "new module" &&
+            (m?.lessons || []).every(
+              (l: any) =>
+                (l?.title || "").trim().toLowerCase() !== "new lesson",
+            ),
+        ),
+    },
   ]
   let doneCount = checks.filter((c) => c.ok).length
   let ready = doneCount === checks.length
@@ -463,7 +477,9 @@ export default function CourseEditor({course}: any) {
             </div>
 
             <div>
-              <label className={labelCls}>Cover Image (Optional)</label>
+              <label className={labelCls}>
+                Cover Image <span className="text-rose-500">*</span>
+              </label>
               {cover && (
                 <img
                   src={cover}
