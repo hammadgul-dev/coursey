@@ -1,6 +1,6 @@
 "use client"
 
-import {useRef, useState} from "react"
+import {useEffect, useRef, useState} from "react"
 import {useRouter} from "next/navigation"
 import {motion, AnimatePresence} from "framer-motion"
 import toast from "react-hot-toast"
@@ -52,11 +52,23 @@ export default function LessonItem({
   let [title, setTitle] = useState(lesson?.title || "")
   let [minutes, setMinutes] = useState(String(lesson?.readMinutes || 1))
   let [content, setContent] = useState(lesson?.content || "")
+  let [isFree, setIsFree] = useState(!!lesson?.isFree)
 
   let dirty =
     title !== (lesson?.title || "") ||
     (Number(minutes) || 1) !== (lesson?.readMinutes || 1) ||
-    content !== (lesson?.content || "")
+    content !== (lesson?.content || "") ||
+    isFree !== !!lesson?.isFree
+
+  useEffect(() => {
+    if (!dirty) return
+    let handler = (e: any) => {
+      e.preventDefault()
+      e.returnValue = ""
+    }
+    window.addEventListener("beforeunload", handler)
+    return () => window.removeEventListener("beforeunload", handler)
+  }, [dirty])
 
   let disabled = !!busy || !!locked
   let checkpoints = lesson?.checkpoints || []
@@ -90,6 +102,7 @@ export default function LessonItem({
       title: title.trim(),
       content,
       readMinutes: Number(minutes) || 1,
+      isFree,
     }
     let res = await request(
       `/api/instructor/lessons/${lesson?.id}`,
@@ -178,7 +191,9 @@ export default function LessonItem({
       toast.error("Something Went Wrong")
       return
     }
+    let words = text.trim().split(/\s+/).length
     setContent(text)
+    setMinutes(String(Math.min(600, Math.max(1, Math.ceil(words / 200)))))
     toast.success("Draft Ready, Review And Save")
   }
 
@@ -199,6 +214,11 @@ export default function LessonItem({
           maxLength={120}
           className={`${titleInput} flex-1 basis-40`}
         />
+        {isFree && (
+          <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+            Free
+          </span>
+        )}
         {dirty && (
           <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
             Unsaved
@@ -293,17 +313,46 @@ export default function LessonItem({
                   className="w-full resize-y rounded-xl border border-gray-200 bg-white px-4 py-3 font-mono text-sm outline-none transition-all placeholder:text-gray-400 hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-950 dark:placeholder:text-zinc-600"
                 />
                 <div className="mt-2 flex w-full flex-wrap items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    disabled={disabled || !dirty}
-                    onClick={save}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {busy === "save" && (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    )}
-                    {busy === "save" ? "Saving" : "Save Lesson"}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={disabled || !dirty}
+                      onClick={save}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {busy === "save" && (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      )}
+                      {busy === "save" ? "Saving" : "Save Lesson"}
+                    </button>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isFree}
+                      disabled={disabled}
+                      onClick={() => setIsFree(!isFree)}
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
+                        isFree
+                          ? "border-emerald-500/40 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+                          : "border-gray-200 text-gray-600 hover:border-indigo-500 dark:border-zinc-800 dark:text-zinc-400"
+                      }`}
+                    >
+                      <span
+                        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 ${
+                          isFree
+                            ? "bg-emerald-500"
+                            : "bg-gray-300 dark:bg-zinc-700"
+                        }`}
+                      >
+                        <span
+                          className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 ${
+                            isFree ? "translate-x-4" : "translate-x-0"
+                          }`}
+                        />
+                      </span>
+                      Free Preview
+                    </button>
+                  </div>
                   <AiButton
                     label="Write Draft With AI"
                     busyLabel="Writing"
