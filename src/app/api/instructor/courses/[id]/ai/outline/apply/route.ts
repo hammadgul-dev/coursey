@@ -58,7 +58,7 @@ export async function POST(
                 create: (m.lessons || []).map((l: any, j: number) => ({
                   title: l.title,
                   content: l.description,
-                  readMinutes: 1,
+                  readMinutes: 5,
                   position: j,
                 })),
               },
