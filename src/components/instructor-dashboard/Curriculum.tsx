@@ -14,7 +14,7 @@ let iconBtn =
 let titleInput =
   "w-full min-w-0 rounded-lg border border-transparent bg-transparent px-2 py-1 text-sm font-medium outline-none transition-all placeholder:text-gray-400 hover:border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:placeholder:text-zinc-600 dark:hover:border-zinc-700"
 
-function ModuleItem({mod, index, total, busy, onMove}: any) {
+function ModuleItem({mod, index, total, busy, onMove, published}: any) {
   let router = useRouter()
   let [title, setTitle] = useState(mod?.title || "")
   let [open, setOpen] = useState(true)
@@ -28,6 +28,7 @@ function ModuleItem({mod, index, total, busy, onMove}: any) {
   let locked = !!busy || !!working
 
   let saveTitle = async () => {
+    if (published) return
     if (title.trim() === (mod?.title || "")) return
     if (locked) return
     setWorking("title")
@@ -45,7 +46,7 @@ function ModuleItem({mod, index, total, busy, onMove}: any) {
   }
 
   let removeModule = async () => {
-    if (locked) return
+    if (locked || published) return
     if (!window.confirm("Delete This Module And All Its Lessons?")) return
     setWorking("delete")
     let res = await request(`/api/instructor/modules/${mod?.id}`, "DELETE")
@@ -59,7 +60,7 @@ function ModuleItem({mod, index, total, busy, onMove}: any) {
   }
 
   let addLesson = async () => {
-    if (locked) return
+    if (locked || published) return
     setWorking("add")
     let res = await request(
       `/api/instructor/modules/${mod?.id}/lessons`,
@@ -77,7 +78,7 @@ function ModuleItem({mod, index, total, busy, onMove}: any) {
 
   let moveLesson = async (i: number, dir: number) => {
     let j = i + dir
-    if (j < 0 || j >= lessons.length || locked) return
+    if (j < 0 || j >= lessons.length || locked || published) return
     let ids = lessons.map((l: any) => l?.id)
     ;[ids[i], ids[j]] = [ids[j], ids[i]]
     setWorking("move")
@@ -102,6 +103,7 @@ function ModuleItem({mod, index, total, busy, onMove}: any) {
         </span>
         <input
           value={title}
+          readOnly={published}
           onChange={(e) => setTitle(e.target.value)}
           onBlur={saveTitle}
           onKeyDown={(e: any) => e.key === "Enter" && e.target.blur()}
@@ -113,30 +115,34 @@ function ModuleItem({mod, index, total, busy, onMove}: any) {
           {lessons.length} lessons · {minutes} min
         </span>
         <div className="flex shrink-0 items-center">
-          <button
-            type="button"
-            disabled={locked || index === 0}
-            onClick={() => onMove?.(index, -1)}
-            className={iconBtn}
-          >
-            <ChevronUp className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            disabled={locked || index === total - 1}
-            onClick={() => onMove?.(index, 1)}
-            className={iconBtn}
-          >
-            <ChevronDown className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            disabled={locked}
-            onClick={removeModule}
-            className={`${iconBtn} hover:!bg-rose-50 hover:!text-rose-500 dark:hover:!bg-rose-500/10`}
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
+          {!published && (
+            <>
+              <button
+                type="button"
+                disabled={locked || index === 0}
+                onClick={() => onMove?.(index, -1)}
+                className={iconBtn}
+              >
+                <ChevronUp className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                disabled={locked || index === total - 1}
+                onClick={() => onMove?.(index, 1)}
+                className={iconBtn}
+              >
+                <ChevronDown className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                disabled={locked}
+                onClick={removeModule}
+                className={`${iconBtn} hover:!bg-rose-50 hover:!text-rose-500 dark:hover:!bg-rose-500/10`}
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setOpen(!open)}
@@ -172,20 +178,23 @@ function ModuleItem({mod, index, total, busy, onMove}: any) {
                   total={lessons.length}
                   locked={locked}
                   onMove={moveLesson}
+                  published={published}
                 />
               ))}
-              <button
-                type="button"
-                disabled={locked}
-                onClick={addLesson}
-                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-gray-300 py-2 text-sm font-medium text-gray-600 transition-all hover:border-indigo-500 hover:text-indigo-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-indigo-400"
-              >
-                {working === "add" && (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                )}
-                {working !== "add" && <Plus className="h-4 w-4" />}
-                Add Lesson To Module {index + 1}
-              </button>
+              {!published && (
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={addLesson}
+                  className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-gray-300 py-2 text-sm font-medium text-gray-600 transition-all hover:border-indigo-500 hover:text-indigo-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-indigo-400"
+                >
+                  {working === "add" && (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  )}
+                  {working !== "add" && <Plus className="h-4 w-4" />}
+                  Add Lesson To Module {index + 1}
+                </button>
+              )}
             </div>
           </motion.div>
         )}
@@ -194,13 +203,13 @@ function ModuleItem({mod, index, total, busy, onMove}: any) {
   )
 }
 
-export default function Curriculum({courseId, modules}: any) {
+export default function Curriculum({courseId, modules, published}: any) {
   let router = useRouter()
   let [busy, setBusy] = useState("")
   let list = modules || []
 
   let addModule = async () => {
-    if (busy) return
+    if (busy || published) return
     setBusy("add")
     let res = await request(
       `/api/instructor/courses/${courseId}/modules`,
@@ -218,7 +227,7 @@ export default function Curriculum({courseId, modules}: any) {
 
   let moveModule = async (i: number, dir: number) => {
     let j = i + dir
-    if (j < 0 || j >= list.length || busy) return
+    if (j < 0 || j >= list.length || busy || published) return
     let ids = list.map((m: any) => m?.id)
     ;[ids[i], ids[j]] = [ids[j], ids[i]]
     setBusy("move")
@@ -246,19 +255,23 @@ export default function Curriculum({courseId, modules}: any) {
         <div>
           <h2 className="text-lg font-semibold">3. Curriculum</h2>
           <p className="text-sm text-gray-500 dark:text-zinc-400">
-            Organize modules and text lessons. Changes save instantly.
+            {published
+              ? "Edit lesson text and checkpoints. Structure is locked."
+              : "Organize modules and text lessons. Changes save instantly."}
           </p>
         </div>
-        <button
-          type="button"
-          disabled={!!busy}
-          onClick={addModule}
-          className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {busy === "add" && <Loader2 className="h-4 w-4 animate-spin" />}
-          {busy !== "add" && <Plus className="h-4 w-4" />}
-          Add Module
-        </button>
+        {!published && (
+          <button
+            type="button"
+            disabled={!!busy}
+            onClick={addModule}
+            className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {busy === "add" && <Loader2 className="h-4 w-4 animate-spin" />}
+            {busy !== "add" && <Plus className="h-4 w-4" />}
+            Add Module
+          </button>
+        )}
       </div>
 
       {list.length === 0 && (
@@ -279,6 +292,7 @@ export default function Curriculum({courseId, modules}: any) {
             total={list.length}
             busy={busy}
             onMove={moveModule}
+            published={published}
           />
         ))}
       </div>
