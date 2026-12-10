@@ -42,6 +42,7 @@ export default function LessonItem({
   total,
   locked,
   onMove,
+  published,
 }: any) {
   let router = useRouter()
   let taRef = useRef<any>(null)
@@ -97,6 +98,10 @@ export default function LessonItem({
 
   let save = async () => {
     if (disabled) return
+    if (published && !content.trim()) {
+      toast.error("Lesson Content Cannot Be Empty")
+      return
+    }
     setBusy("save")
     let body = {
       title: title.trim(),
@@ -121,7 +126,7 @@ export default function LessonItem({
   }
 
   let remove = async () => {
-    if (disabled) return
+    if (disabled || published) return
     if (!window.confirm("Delete This Lesson?")) return
     setBusy("delete")
     let res = await request(`/api/instructor/lessons/${lesson?.id}`, "DELETE")
@@ -135,7 +140,7 @@ export default function LessonItem({
   }
 
   let suggest = async () => {
-    if (disabled) return
+    if (disabled || published) return
     if (dirty) {
       toast.error("Save Lesson First")
       return
@@ -167,7 +172,7 @@ export default function LessonItem({
   }
 
   let draft = async () => {
-    if (disabled) return
+    if (disabled || published) return
     if (title.trim() !== (lesson?.title || "").trim()) {
       toast.error("Save Lesson First")
       return
@@ -237,30 +242,34 @@ export default function LessonItem({
           min
         </div>
         <div className="flex shrink-0 items-center">
-          <button
-            type="button"
-            disabled={disabled || index === 0}
-            onClick={() => onMove?.(index, -1)}
-            className={iconBtn}
-          >
-            <ChevronUp className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            disabled={disabled || index === total - 1}
-            onClick={() => onMove?.(index, 1)}
-            className={iconBtn}
-          >
-            <ChevronDown className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={remove}
-            className={`${iconBtn} hover:!bg-rose-50 hover:!text-rose-500 dark:hover:!bg-rose-500/10`}
-          >
-            <X className="h-4 w-4" />
-          </button>
+          {!published && (
+            <>
+              <button
+                type="button"
+                disabled={disabled || index === 0}
+                onClick={() => onMove?.(index, -1)}
+                className={iconBtn}
+              >
+                <ChevronUp className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                disabled={disabled || index === total - 1}
+                onClick={() => onMove?.(index, 1)}
+                className={iconBtn}
+              >
+                <ChevronDown className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={remove}
+                className={`${iconBtn} hover:!bg-rose-50 hover:!text-rose-500 dark:hover:!bg-rose-500/10`}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setOpen(!open)}
@@ -353,13 +362,15 @@ export default function LessonItem({
                       Free Preview
                     </button>
                   </div>
-                  <AiButton
-                    label="Write Draft With AI"
-                    busyLabel="Writing"
-                    busy={busy === "draft"}
-                    disabled={disabled}
-                    onClick={draft}
-                  />
+                  {!published && (
+                    <AiButton
+                      label="Write Draft With AI"
+                      busyLabel="Writing"
+                      busy={busy === "draft"}
+                      disabled={disabled}
+                      onClick={draft}
+                    />
+                  )}
                 </div>
               </div>
 
@@ -369,23 +380,25 @@ export default function LessonItem({
                     key={c?.id}
                     lessonId={lesson?.id}
                     checkpoint={c}
+                    published={published}
                   />
                 ))}
-                {suggestions.map((s: any) => (
-                  <CheckpointEditor
-                    key={s.key}
-                    lessonId={lesson?.id}
-                    checkpoint={{question: s.question, answer: s.answer}}
-                    onClose={() => dropSuggestion(s.key)}
-                  />
-                ))}
-                {adding && (
+                {!published &&
+                  suggestions.map((s: any) => (
+                    <CheckpointEditor
+                      key={s.key}
+                      lessonId={lesson?.id}
+                      checkpoint={{question: s.question, answer: s.answer}}
+                      onClose={() => dropSuggestion(s.key)}
+                    />
+                  ))}
+                {!published && adding && (
                   <CheckpointEditor
                     lessonId={lesson?.id}
                     onClose={() => setAdding(false)}
                   />
                 )}
-                {!adding && (
+                {!published && !adding && (
                   <div className="flex w-full flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
