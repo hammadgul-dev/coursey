@@ -4,6 +4,10 @@ export function isEditable(status: string) {
   return status === "DRAFT" || status === "REJECTED"
 }
 
+export function canEditText(status: string) {
+  return status === "DRAFT" || status === "REJECTED" || status === "PUBLISHED"
+}
+
 export async function ownedCourse(id: string, userId: string) {
   return prisma.course.findFirst({
     where: {id, instructorId: userId},
