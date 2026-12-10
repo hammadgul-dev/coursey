@@ -2,7 +2,7 @@ import {prisma} from "@/lib/prisma"
 import {fail, ok, serverError} from "@/lib/api"
 import {requireRole} from "@/lib/session"
 import {checkpointUpdateSchema, idSchema} from "@/validations/course"
-import {isEditable, ownedCheckpoint} from "@/lib/ownership"
+import {canEditText, isEditable, ownedCheckpoint} from "@/lib/ownership"
 
 export async function PATCH(
   req: Request,
@@ -18,8 +18,11 @@ export async function PATCH(
 
     let checkpoint = await ownedCheckpoint(parsedId.data, user.id)
     if (!checkpoint) return fail("Checkpoint Not Found", 404)
-    if (!isEditable(checkpoint.lesson.module.course.status)) {
-      return fail("Only Draft Or Rejected Courses Can Be Edited", 403)
+    if (!canEditText(checkpoint.lesson.module.course.status)) {
+      return fail(
+        "Only Draft, Rejected Or Published Courses Can Be Edited",
+        403,
+      )
     }
 
     let body: any = await req.json().catch(() => null)
