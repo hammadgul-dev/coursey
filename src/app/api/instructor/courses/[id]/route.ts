@@ -88,8 +88,12 @@ export async function PATCH(
     })
     if (!course) return fail("Course Not Found", 404)
 
-    if (!editable.includes(course.status)) {
-      return fail("Only Draft Or Rejected Courses Can Be Edited", 403)
+    let textEditable = ["DRAFT", "REJECTED", "PUBLISHED"] as any
+    if (!textEditable.includes(course.status)) {
+      return fail(
+        "Only Draft, Rejected Or Published Courses Can Be Edited",
+        403,
+      )
     }
 
     let body: any = await req.json().catch(() => null)
@@ -107,13 +111,15 @@ export async function PATCH(
     if ("description" in body) data.description = d.description
     if ("category" in body) data.category = d.category
     if ("level" in body) data.level = d.level
-    if ("cover" in body) data.cover = d.cover || null
+    if ("cover" in body && course.status !== "PUBLISHED") {
+      data.cover = d.cover || null
+    }
     if ("learn" in body) data.learn = d.learn || []
 
     if (Object.keys(data).length === 0) return fail("Nothing To Update", 400)
 
     let result = await prisma.course.updateMany({
-      where: {id: course.id, instructorId: user.id, status: {in: editable}},
+      where: {id: course.id, instructorId: user.id, status: {in: textEditable}},
       data,
     })
     if (result.count === 0) return fail("Course Could Not Be Updated", 409)
