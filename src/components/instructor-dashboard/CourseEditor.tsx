@@ -28,6 +28,7 @@ export default function CourseEditor({course}: any) {
   let router = useRouter()
   let fileRef = useRef<HTMLInputElement>(null)
   let courseId: string = course?.id || ""
+  let published = course?.status === "PUBLISHED"
 
   let initLearn: string[] = course?.learn || []
   if (initLearn.length === 0) initLearn = [""]
@@ -288,9 +289,9 @@ export default function CourseEditor({course}: any) {
     let body: any = {
       title: title.trim(),
       level,
-      cover: cover.trim(),
       learn: learnClean,
     }
+    if (!published) body.cover = cover.trim()
     if (description.trim()) body.description = description.trim()
     if (category) body.category = category
 
@@ -323,7 +324,7 @@ export default function CourseEditor({course}: any) {
     let id = await saveDetails()
     setBusy("")
     if (!id) return
-    toast.success("Draft Saved")
+    toast.success(published ? "Changes Saved" : "Draft Saved")
     if (!courseId) {
       router.replace(`/instructor-dashboard/create-course?id=${id}`)
       return
@@ -332,7 +333,7 @@ export default function CourseEditor({course}: any) {
   }
 
   let submit = async () => {
-    if (busy) return
+    if (busy || published) return
     if (!courseId) {
       toast.error("Save The Draft First")
       return
@@ -409,13 +410,15 @@ export default function CourseEditor({course}: any) {
                   Short Description <span className="text-rose-500">*</span>
                 </label>
                 <div className="mb-1.5 flex items-center gap-3">
-                  <AiButton
-                    label="Write With AI"
-                    busyLabel="Writing"
-                    busy={aiBusy === "description"}
-                    disabled={!titleOk || !!aiBusy || !!busy}
-                    onClick={aiDescription}
-                  />
+                  {!published && (
+                    <AiButton
+                      label="Write With AI"
+                      busyLabel="Writing"
+                      busy={aiBusy === "description"}
+                      disabled={!titleOk || !!aiBusy || !!busy}
+                      onClick={aiDescription}
+                    />
+                  )}
                   <span className={counterCls(descLen, 2000)}>
                     {descLen} / 2000
                   </span>
@@ -487,44 +490,51 @@ export default function CourseEditor({course}: any) {
                   className="mb-3 aspect-video w-full rounded-lg border border-gray-200 object-cover dark:border-zinc-800 sm:w-64"
                 />
               )}
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!!coverBusy}
-                  onClick={openPicker}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium transition-all hover:border-indigo-500 hover:text-indigo-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-800 dark:hover:text-indigo-400"
-                >
-                  {coverBusy === "upload" ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Upload className="h-4 w-4" />
-                  )}
-                  {cover ? "Replace Cover" : "Upload Cover"}
-                </button>
-                {cover && (
+              {published && (
+                <p className="text-xs text-gray-500 dark:text-zinc-400">
+                  Cover Cannot Be Changed After Publishing
+                </p>
+              )}
+              {!published && (
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     disabled={!!coverBusy}
-                    onClick={removeCover}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 transition-all hover:border-red-500 hover:bg-red-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
+                    onClick={openPicker}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium transition-all hover:border-indigo-500 hover:text-indigo-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-800 dark:hover:text-indigo-400"
                   >
-                    {coverBusy === "remove" && (
+                    {coverBusy === "upload" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Upload className="h-4 w-4" />
                     )}
-                    Remove
+                    {cover ? "Replace Cover" : "Upload Cover"}
                   </button>
-                )}
-                <AiButton
-                  label="Generate Cover"
-                  busyLabel="Generating"
-                  busy={aiBusy === "cover"}
-                  disabled={!titleOk || !!aiBusy || !!busy || !!coverBusy}
-                  onClick={aiCover}
-                />
-                <span className="text-xs text-gray-500 dark:text-zinc-400">
-                  Jpg, Png Or Webp, Max 3 Mb
-                </span>
-              </div>
+                  {cover && (
+                    <button
+                      type="button"
+                      disabled={!!coverBusy}
+                      onClick={removeCover}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 transition-all hover:border-red-500 hover:bg-red-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
+                    >
+                      {coverBusy === "remove" && (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      )}
+                      Remove
+                    </button>
+                  )}
+                  <AiButton
+                    label="Generate Cover"
+                    busyLabel="Generating"
+                    busy={aiBusy === "cover"}
+                    disabled={!titleOk || !!aiBusy || !!busy || !!coverBusy}
+                    onClick={aiCover}
+                  />
+                  <span className="text-xs text-gray-500 dark:text-zinc-400">
+                    Jpg, Png Or Webp, Max 3 Mb
+                  </span>
+                </div>
+              )}
               <input
                 ref={fileRef}
                 type="file"
@@ -538,13 +548,15 @@ export default function CourseEditor({course}: any) {
               <div className="flex items-center justify-between gap-3">
                 <label className={labelCls}>What You&apos;ll Learn</label>
                 <div className="mb-1.5 flex items-center gap-3">
-                  <AiButton
-                    label="Suggest Points"
-                    busyLabel="Suggesting"
-                    busy={aiBusy === "learn"}
-                    disabled={!titleOk || !!aiBusy || !!busy}
-                    onClick={aiLearn}
-                  />
+                  {!published && (
+                    <AiButton
+                      label="Suggest Points"
+                      busyLabel="Suggesting"
+                      busy={aiBusy === "learn"}
+                      disabled={!titleOk || !!aiBusy || !!busy}
+                      onClick={aiLearn}
+                    />
+                  )}
                   <span className={counterCls(learn.length, 8)}>
                     {learn.length} / 8
                   </span>
@@ -584,14 +596,22 @@ export default function CourseEditor({course}: any) {
           </div>
         </motion.section>
 
-        <AiOutline
-          courseId={courseId}
-          hasModules={modList.length > 0}
-          defaultTopic={title}
-          defaultLevel={level}
-        />
+        {!published && (
+          <AiOutline
+            courseId={courseId}
+            hasModules={modList.length > 0}
+            defaultTopic={title}
+            defaultLevel={level}
+          />
+        )}
 
-        {courseId && <Curriculum courseId={courseId} modules={modList} />}
+        {courseId && (
+          <Curriculum
+            courseId={courseId}
+            modules={modList}
+            published={published}
+          />
+        )}
         {!courseId && (
           <section className="rounded-xl border-2 border-dashed border-gray-300 px-4 py-10 text-center dark:border-zinc-700">
             <h2 className="text-lg font-semibold">3. Curriculum</h2>
@@ -609,74 +629,90 @@ export default function CourseEditor({course}: any) {
           transition={{duration: 0.35, ease: "easeOut", delay: 0.15}}
           className="rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-indigo-500/40 dark:border-zinc-800 dark:bg-zinc-900"
         >
-          <h3 className="text-sm font-semibold">Course Publication</h3>
+          <h3 className="text-sm font-semibold">
+            {published ? "Update Course" : "Course Publication"}
+          </h3>
           <div className="mt-4 space-y-2.5">
-            <button
-              type="button"
-              disabled={!!busy}
-              onClick={submit}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-all hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {busy === "submit" && (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              {busy === "submit" ? "Submitting" : "Submit For Review"}
-            </button>
+            {!published && (
+              <button
+                type="button"
+                disabled={!!busy}
+                onClick={submit}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-all hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {busy === "submit" && (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                )}
+                {busy === "submit" ? "Submitting" : "Submit For Review"}
+              </button>
+            )}
             <button
               type="button"
               disabled={!!busy}
               onClick={saveDraft}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium transition-all hover:border-indigo-500 hover:text-indigo-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-800 dark:hover:text-indigo-400"
+              className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${
+                published
+                  ? "bg-indigo-600 text-white hover:bg-indigo-700"
+                  : "border border-gray-200 hover:border-indigo-500 hover:text-indigo-600 dark:border-zinc-800 dark:hover:text-indigo-400"
+              }`}
             >
               {busy === "save" && <Loader2 className="h-4 w-4 animate-spin" />}
-              {busy === "save" ? "Saving" : "Save Draft"}
+              {busy === "save"
+                ? "Saving"
+                : published
+                  ? "Save Changes"
+                  : "Save Draft"}
             </button>
           </div>
           <p className="mt-3 text-xs text-gray-500 dark:text-zinc-400">
-            Admin will review your course before it is published.
+            {published
+              ? "Changes go live immediately for students."
+              : "Admin will review your course before it is published."}
           </p>
         </motion.div>
-        {courseId && <AiReview courseId={courseId} />}
-        <motion.div
-          initial={{opacity: 0, y: 12}}
-          animate={{opacity: 1, y: 0}}
-          transition={{duration: 0.35, ease: "easeOut", delay: 0.25}}
-          className="rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-indigo-500/40 dark:border-zinc-800 dark:bg-zinc-900"
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Readiness</h3>
-            <span className="text-xs font-medium tabular-nums text-indigo-600 dark:text-indigo-400">
-              {doneCount} / {checks.length}
-            </span>
-          </div>
-          <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-800">
-            <motion.div
-              animate={{width: `${(doneCount / checks.length) * 100}%`}}
-              transition={{duration: 0.4, ease: "easeOut"}}
-              className="h-full rounded-full bg-indigo-600"
-            />
-          </div>
-          <ul className="space-y-2.5">
-            {checks.map((c) => (
-              <li key={c.label} className="flex items-center gap-2.5 text-sm">
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
-                    c.ok
-                      ? "bg-emerald-500 text-white"
-                      : "border border-gray-300 dark:border-zinc-700"
-                  }`}
-                >
-                  {c.ok && <Check className="h-3 w-3" />}
-                </span>
-                <span
-                  className={`transition-colors ${c.ok ? "" : "text-gray-500 dark:text-zinc-400"}`}
-                >
-                  {c.label}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
+        {courseId && !published && <AiReview courseId={courseId} />}
+        {!published && (
+          <motion.div
+            initial={{opacity: 0, y: 12}}
+            animate={{opacity: 1, y: 0}}
+            transition={{duration: 0.35, ease: "easeOut", delay: 0.25}}
+            className="rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-indigo-500/40 dark:border-zinc-800 dark:bg-zinc-900"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold">Readiness</h3>
+              <span className="text-xs font-medium tabular-nums text-indigo-600 dark:text-indigo-400">
+                {doneCount} / {checks.length}
+              </span>
+            </div>
+            <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-800">
+              <motion.div
+                animate={{width: `${(doneCount / checks.length) * 100}%`}}
+                transition={{duration: 0.4, ease: "easeOut"}}
+                className="h-full rounded-full bg-indigo-600"
+              />
+            </div>
+            <ul className="space-y-2.5">
+              {checks.map((c) => (
+                <li key={c.label} className="flex items-center gap-2.5 text-sm">
+                  <span
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
+                      c.ok
+                        ? "bg-emerald-500 text-white"
+                        : "border border-gray-300 dark:border-zinc-700"
+                    }`}
+                  >
+                    {c.ok && <Check className="h-3 w-3" />}
+                  </span>
+                  <span
+                    className={`transition-colors ${c.ok ? "" : "text-gray-500 dark:text-zinc-400"}`}
+                  >
+                    {c.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
 
         <motion.div
           initial={{opacity: 0, y: 12}}
