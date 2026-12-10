@@ -2,7 +2,7 @@ import {prisma} from "@/lib/prisma"
 import {fail, ok, serverError} from "@/lib/api"
 import {requireRole} from "@/lib/session"
 import {idSchema, lessonUpdateSchema} from "@/validations/course"
-import {isEditable, ownedLesson} from "@/lib/ownership"
+import {canEditText, isEditable, ownedLesson} from "@/lib/ownership"
 
 export async function PATCH(
   req: Request,
@@ -18,8 +18,11 @@ export async function PATCH(
 
     let lesson = await ownedLesson(parsedId.data, user.id)
     if (!lesson) return fail("Lesson Not Found", 404)
-    if (!isEditable(lesson.module.course.status)) {
-      return fail("Only Draft Or Rejected Courses Can Be Edited", 403)
+    if (!canEditText(lesson.module.course.status)) {
+      return fail(
+        "Only Draft, Rejected Or Published Courses Can Be Edited",
+        403,
+      )
     }
 
     let body: any = await req.json().catch(() => null)
@@ -39,6 +42,14 @@ export async function PATCH(
     if ("isFree" in body) data.isFree = !!d.isFree
 
     if (Object.keys(data).length === 0) return fail("Nothing To Update", 400)
+
+    if (
+      lesson.module.course.status === "PUBLISHED" &&
+      "content" in data &&
+      !String(data.content || "").trim()
+    ) {
+      return fail("Lesson Content Cannot Be Empty", 400)
+    }
 
     await prisma.lesson.update({where: {id: lesson.id}, data})
 
