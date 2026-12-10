@@ -106,8 +106,12 @@ export default function CoursesTable({courses}: {courses: any[]}) {
   }
 
   let editCourse = (c: any) => {
-    if (c?.status !== "draft" && c?.status !== "rejected") {
-      toast.error("Only Draft Or Rejected Courses Can Be Edited")
+    if (
+      c?.status !== "draft" &&
+      c?.status !== "rejected" &&
+      c?.status !== "published"
+    ) {
+      toast.error("Only Draft, Rejected Or Published Courses Can Be Edited")
       return
     }
     router.push(`/instructor-dashboard/create-course?id=${c?.id}`)
@@ -237,15 +241,23 @@ export default function CoursesTable({courses}: {courses: any[]}) {
                   >
                     <div className={`${cols} px-5 py-4`}>
                       <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xs font-bold sm:h-11 sm:w-11 ${
-                            course.status === "rejected"
-                              ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300"
-                              : "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300"
-                          }`}
-                        >
-                          {course.code}
-                        </span>
+                        {course.cover ? (
+                          <img
+                            src={course.cover}
+                            alt=""
+                            className="h-10 w-16 shrink-0 rounded-lg border border-gray-200 object-cover dark:border-zinc-700 sm:h-11 sm:w-[78px]"
+                          />
+                        ) : (
+                          <span
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xs font-bold sm:h-11 sm:w-11 ${
+                              course.status === "rejected"
+                                ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300"
+                                : "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300"
+                            }`}
+                          >
+                            {course.code}
+                          </span>
+                        )}
 
                         <div className="min-w-0 flex-1">
                           <h3 className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -256,8 +268,6 @@ export default function CoursesTable({courses}: {courses: any[]}) {
                             <span className="max-w-full break-words rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
                               {course.category}
                             </span>
-
-                            <span className="break-words">{course.meta}</span>
                           </p>
                         </div>
                       </div>
