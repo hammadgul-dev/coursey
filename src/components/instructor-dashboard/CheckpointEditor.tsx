@@ -9,7 +9,12 @@ import {request} from "@/lib/request"
 let cpInput =
   "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition-all placeholder:text-gray-400 hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-950 dark:placeholder:text-zinc-600"
 
-export default function CheckpointEditor({lessonId, checkpoint, onClose}: any) {
+export default function CheckpointEditor({
+  lessonId,
+  checkpoint,
+  onClose,
+  published,
+}: any) {
   let router = useRouter()
   let isNew = !checkpoint?.id
   let [question, setQuestion] = useState(checkpoint?.question || "")
@@ -126,7 +131,7 @@ export default function CheckpointEditor({lessonId, checkpoint, onClose}: any) {
           type="button"
           disabled={!!busy}
           onClick={remove}
-          className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition-all hover:border-rose-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-500/30 dark:text-rose-400"
+          className={`${published ? "hidden " : ""}flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition-all hover:border-rose-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-500/30 dark:text-rose-400`}
         >
           {busy === "delete" && (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
