@@ -4,7 +4,16 @@ import {useState, useEffect} from "react"
 import Link from "next/link"
 import toast from "react-hot-toast"
 import {motion, AnimatePresence} from "framer-motion"
-import {AlertCircle, Eye, Pencil, Search, SearchX, Send} from "lucide-react"
+import {
+  AlertCircle,
+  Eye,
+  Loader2,
+  Pencil,
+  Search,
+  SearchX,
+  Send,
+  Trash2,
+} from "lucide-react"
 import {useRouter} from "next/navigation"
 
 let statusMap: Record<string, {label: string; cls: string; dot: string}> = {
@@ -45,7 +54,7 @@ let tabs = [
 ]
 
 let cols =
-  "grid min-w-[760px] grid-cols-[minmax(0,1fr)_140px_90px_150px_112px] items-center gap-4"
+  "grid min-w-[800px] grid-cols-[minmax(0,1fr)_140px_90px_150px_150px] items-center gap-4"
 
 export default function CoursesTable({courses}: {courses: any[]}) {
   let [list, setList] = useState(courses)
@@ -68,6 +77,33 @@ export default function CoursesTable({courses}: {courses: any[]}) {
       (tab === "all" || course.status === tab) &&
       (course.title ?? "").toLowerCase().includes(q.trim().toLowerCase()),
   )
+
+  let remove = async (course: any) => {
+    if (busyId) return
+    if (course?.status !== "draft" && course?.status !== "rejected") {
+      toast.error("Only Draft Or Rejected Courses Can Be Deleted")
+      return
+    }
+    if (!window.confirm("Delete This Course? This Cannot Be Undone.")) return
+    setBusyId(course.id)
+    try {
+      let res = await fetch(`/api/instructor/courses/${course.id}`, {
+        method: "DELETE",
+      })
+      let json = await res.json().catch(() => null)
+      if (!res.ok) {
+        toast.error(json?.error || "Something Went Wrong")
+        return
+      }
+      setList((prev: any[]) => prev.filter((c: any) => c.id !== course.id))
+      toast.success("Course Deleted")
+      router.refresh()
+    } catch (e) {
+      toast.error("Something Went Wrong")
+    } finally {
+      setBusyId("")
+    }
+  }
 
   let editCourse = (c: any) => {
     if (c?.status !== "draft" && c?.status !== "rejected") {
@@ -186,6 +222,8 @@ export default function CoursesTable({courses}: {courses: any[]}) {
             <AnimatePresence mode="popLayout" initial={false}>
               {shown.map((course: any) => {
                 let status = statusMap[course.status] ?? statusMap.draft
+                let canChange =
+                  course.status === "draft" || course.status === "rejected"
 
                 return (
                   <motion.div
@@ -240,20 +278,6 @@ export default function CoursesTable({courses}: {courses: any[]}) {
                         {course.updated}
                       </p>
                       <div className="flex items-center justify-end gap-1.5">
-                        {(course.status === "draft" ||
-                          course.status === "rejected") && (
-                          <button
-                            type="button"
-                            onClick={() => submit(course)}
-                            disabled={busyId === course.id}
-                            aria-label="Submit for review"
-                            title="Submit for review"
-                            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:border-indigo-500 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-gray-400 dark:hover:text-indigo-400"
-                          >
-                            <Send className="h-4 w-4" />
-                          </button>
-                        )}
-
                         <button
                           type="button"
                           onClick={() => editCourse(course)}
@@ -272,6 +296,36 @@ export default function CoursesTable({courses}: {courses: any[]}) {
                         >
                           <Eye className="h-4 w-4" />
                         </Link>
+
+                        {canChange && (
+                          <button
+                            type="button"
+                            onClick={() => remove(course)}
+                            disabled={busyId === course.id}
+                            aria-label="Delete course"
+                            title="Delete"
+                            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-all hover:border-red-500 hover:bg-red-50 hover:text-red-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-gray-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                          >
+                            {busyId === course.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-4 w-4" />
+                            )}
+                          </button>
+                        )}
+
+                        {canChange && (
+                          <button
+                            type="button"
+                            onClick={() => submit(course)}
+                            disabled={busyId === course.id}
+                            aria-label="Submit for review"
+                            title="Submit for review"
+                            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:border-indigo-500 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-gray-400 dark:hover:text-indigo-400"
+                          >
+                            <Send className="h-4 w-4" />
+                          </button>
+                        )}
                       </div>
                     </div>
                     {course.status === "rejected" && course.feedback && (
@@ -301,7 +355,7 @@ export default function CoursesTable({courses}: {courses: any[]}) {
             <motion.div
               initial={{opacity: 0}}
               animate={{opacity: 1}}
-              className="flex min-w-[760px] flex-col items-center gap-2 px-4 py-12 text-center sm:py-14"
+              className="flex min-w-[800px] flex-col items-center gap-2 px-4 py-12 text-center sm:py-14"
             >
               <SearchX className="h-8 w-8 text-gray-400" />
 
