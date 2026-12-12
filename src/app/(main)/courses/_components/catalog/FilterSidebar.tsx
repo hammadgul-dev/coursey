@@ -47,8 +47,8 @@ export default function FilterSidebar({
   setActiveLevel,
 }: any) {
   return (
-    <aside className="hidden lg:block">
-      <div className="mb-5 flex items-center justify-between">
+    <aside className="sticky top-20 hidden self-start lg:block">
+      <div className="mb-3 flex items-center justify-between">
         <h4 className="text-sm font-semibold">Filter By</h4>
         <button
           type="button"
