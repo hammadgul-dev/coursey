@@ -1,6 +1,6 @@
 "use client"
 
-import {useState} from "react"
+import {useEffect, useState} from "react"
 import Link from "next/link"
 import toast from "react-hot-toast"
 import {ArrowRight, BookOpen, Bookmark} from "lucide-react"
@@ -15,6 +15,10 @@ export default function EnrollButtons({stacked = false, enroll}: any) {
   let [saved, setSaved] = useState(!!enroll?.saved)
   let [busy, setBusy] = useState(false)
   let router = useRouter()
+
+  useEffect(() => {
+    setEnrolled(!!enroll?.isEnrolled)
+  }, [enroll?.isEnrolled])
 
   let isStudent = role === "STUDENT"
   let lessonHref = nextLessonId
@@ -44,7 +48,11 @@ export default function EnrollButtons({stacked = false, enroll}: any) {
         res.status === 409 ? "Already Enrolled" : "Enrolled Successfully",
       )
       router.refresh()
-      if (lessonHref) router.push(lessonHref)
+      setTimeout(() => {
+        document
+          .getElementById("reviews")
+          ?.scrollIntoView({behavior: "smooth", block: "start"})
+      }, 400)
     } catch {
       toast.error("Something Went Wrong")
     } finally {
