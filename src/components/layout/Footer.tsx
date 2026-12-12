@@ -11,7 +11,7 @@ export default function Footer() {
       whileInView={{opacity: 1, y: 0}}
       viewport={{once: true}}
       transition={{duration: 0.5}}
-      className="border-t border-border py-10"
+      className="border-t border-border py-5"
     >
       <div className="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-text-muted">
         <p>© 2026 Coursey Inc. All rights reserved.</p>
