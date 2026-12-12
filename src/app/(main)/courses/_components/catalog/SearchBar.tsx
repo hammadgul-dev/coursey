@@ -4,7 +4,7 @@ import {Search, X} from "lucide-react"
 export default function SearchBar({query, onChange}: any) {
   let value = query || ""
   return (
-    <div className="relative mx-auto mb-8 w-full max-w-2xl sm:mb-12">
+    <div className="relative mx-auto mb-5 w-full max-w-2xl sm:mb-6">
       <Search
         size={17}
         className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
