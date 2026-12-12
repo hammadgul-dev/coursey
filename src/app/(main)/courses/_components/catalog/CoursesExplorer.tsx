@@ -89,7 +89,7 @@ export default function CoursesExplorer({
         clearAll={clearAll}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+      <div className="grid items-start gap-5 lg:grid-cols-[220px_1fr]">
         <FilterSidebar
           categories={categories}
           levels={levels}
