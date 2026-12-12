@@ -10,10 +10,12 @@ export default async function MainLayout({
   let navUser = await getNavUser()
 
   return (
-    <>
-      <Navbar user={navUser} />
-      {children}
+    <div className="flex min-h-screen flex-col">
+      <div className="w-full">
+        <Navbar user={navUser} />
+      </div>
+      <div className="flex flex-1 flex-col">{children}</div>
       <Footer />
-    </>
+    </div>
   )
 }
