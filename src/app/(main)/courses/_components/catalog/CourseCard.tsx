@@ -2,20 +2,14 @@ import Link from "next/link"
 import {motion} from "framer-motion"
 import {Star, BookOpen} from "lucide-react"
 
-let palette: any = {
-  indigo:
-    "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/15",
-  purple:
-    "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/15",
-  green:
-    "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/15",
-  amber:
-    "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/15",
-  cyan: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/15",
-  rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/15",
-}
-
-let colorKeys = Object.keys(palette)
+let gradients = [
+  "from-indigo-500 to-violet-600",
+  "from-violet-500 to-fuchsia-600",
+  "from-emerald-500 to-teal-600",
+  "from-amber-500 to-orange-600",
+  "from-cyan-500 to-blue-600",
+  "from-rose-500 to-pink-600",
+]
 
 let levelLabels: any = {
   BEGINNER: "Beginner",
@@ -29,54 +23,67 @@ let levelCls: any = {
   ADVANCED: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
 }
 
-function colorFor(text: string) {
+function gradientFor(text: string) {
   let sum = 0
   for (let ch of text || "") sum += ch.charCodeAt(0)
-  return palette[colorKeys[sum % colorKeys.length]]
+  return gradients[sum % gradients.length]
 }
 
 export default function CourseCard({c, i}: {c: any; i: number}) {
+  let letter = (c?.title || "C").trim().charAt(0).toUpperCase()
+
   return (
     <motion.div
       initial={{opacity: 0, y: 12}}
       animate={{opacity: 1, y: 0}}
       transition={{duration: 0.3, delay: i * 0.04}}
-      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:border-[#4F46E5]/50 hover:shadow-md hover:shadow-[#4F46E5]/5"
+      className="h-full"
     >
-      <div
-        className={`flex items-center justify-between border-b px-4 py-2.5 text-xs font-semibold ${colorFor(c?.category || "")}`}
+      <Link
+        href={`/courses/${c?.id}`}
+        className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4F46E5]/50 hover:shadow-md hover:shadow-[#4F46E5]/5 active:scale-[0.99]"
       >
-        <span>{c?.category || "General"}</span>
-        <span className="flex items-center gap-1">
-          <Star size={12} className="fill-current" />
-          {c?.reviewsCount > 0 ? c.rating : "New"}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="mb-1.5 line-clamp-2 text-base font-semibold transition-colors duration-200 group-hover:text-[#4F46E5]">
-          {c?.title}
-        </h3>
-        <p className="mb-3 line-clamp-2 text-sm text-muted-foreground">
-          {c?.description}
-        </p>
-        <p className="mb-3 text-sm font-medium">{c?.instructor?.name || ""}</p>
-        <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <BookOpen size={13} /> {c?.lessonsCount || 0} lessons
-          </span>
-          <span
-            className={`rounded-md px-2 py-0.5 font-medium ${levelCls[c?.level] || ""}`}
-          >
-            {levelLabels[c?.level] || ""}
-          </span>
+        <div className="relative aspect-video w-full overflow-hidden">
+          {c?.cover ? (
+            <img
+              src={c.cover}
+              alt={c?.title || "Course Cover"}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div
+              className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${gradientFor(c?.title || "")}`}
+            >
+              <span className="text-5xl font-bold text-white/90">{letter}</span>
+            </div>
+          )}
+          {c?.reviewsCount > 0 && (
+            <span className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+              <Star size={12} className="fill-amber-400 text-amber-400" />
+              {c.rating}
+            </span>
+          )}
         </div>
-        <Link
-          href={`/courses/${c?.id}`}
-          className="mt-auto flex h-9 w-full cursor-pointer items-center justify-center rounded-lg bg-[#4F46E5] text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-md hover:shadow-[#4F46E5]/30"
-        >
-          Start Reading
-        </Link>
-      </div>
+        <div className="flex flex-1 flex-col p-4">
+          <h3 className="mb-2 line-clamp-2 text-base font-semibold transition-colors duration-200 group-hover:text-[#4F46E5]">
+            {c?.title}
+          </h3>
+          <p className="mb-3 line-clamp-2 text-sm text-muted-foreground">
+            {c?.description}
+          </p>
+          <div className="mt-auto flex items-center justify-between text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <BookOpen size={13} /> {c?.lessonsCount || 0} Lessons
+            </span>
+            <span
+              className={`rounded-md px-2 py-0.5 font-medium ${levelCls[c?.level] || ""}`}
+            >
+              {levelLabels[c?.level] || ""}
+            </span>
+          </div>
+        </div>
+      </Link>
     </motion.div>
   )
 }
