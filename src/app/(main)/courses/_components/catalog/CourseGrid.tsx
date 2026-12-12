@@ -24,7 +24,7 @@ export default function CourseGrid({courses}: {courses: any[]}) {
         animate={{opacity: 1}}
         exit={{opacity: 0}}
         transition={{duration: 0.2}}
-        className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         {list.map((c, i) => (
           <CourseCard key={c.id} c={c} i={i} />
