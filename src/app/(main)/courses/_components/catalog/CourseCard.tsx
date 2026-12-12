@@ -41,9 +41,9 @@ export default function CourseCard({c, i}: {c: any; i: number}) {
     >
       <Link
         href={`/courses/${c?.id}`}
-        className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4F46E5]/50 hover:shadow-md hover:shadow-[#4F46E5]/5 active:scale-[0.99]"
+        className="group flex h-full cursor-pointer flex-col rounded-2xl border border-border bg-card p-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4F46E5]/50 hover:shadow-md hover:shadow-[#4F46E5]/5 active:scale-[0.99]"
       >
-        <div className="relative aspect-video w-full overflow-hidden">
+        <div className="relative aspect-video w-full overflow-hidden rounded-xl">
           {c?.cover ? (
             <img
               src={c.cover}
@@ -55,29 +55,29 @@ export default function CourseCard({c, i}: {c: any; i: number}) {
             <div
               className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${gradientFor(c?.title || "")}`}
             >
-              <span className="text-5xl font-bold text-white/90">{letter}</span>
+              <span className="text-4xl font-bold text-white/90">{letter}</span>
             </div>
           )}
           {c?.reviewsCount > 0 && (
-            <span className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-              <Star size={12} className="fill-amber-400 text-amber-400" />
+            <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+              <Star size={11} className="fill-amber-400 text-amber-400" />
               {c.rating}
             </span>
           )}
         </div>
-        <div className="flex flex-1 flex-col p-4">
-          <h3 className="mb-2 line-clamp-2 text-base font-semibold transition-colors duration-200 group-hover:text-[#4F46E5]">
+        <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
+          <h3 className="mb-1 line-clamp-2 text-sm font-semibold transition-colors duration-200 group-hover:text-[#4F46E5]">
             {c?.title}
           </h3>
-          <p className="mb-3 line-clamp-2 text-sm text-muted-foreground">
+          <p className="mb-3 line-clamp-2 text-xs text-muted-foreground">
             {c?.description}
           </p>
           <div className="mt-auto flex items-center justify-between text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
-              <BookOpen size={13} /> {c?.lessonsCount || 0} Lessons
+              <BookOpen size={12} /> {c?.lessonsCount || 0} Lessons
             </span>
             <span
-              className={`rounded-md px-2 py-0.5 font-medium ${levelCls[c?.level] || ""}`}
+              className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${levelCls[c?.level] || ""}`}
             >
               {levelLabels[c?.level] || ""}
             </span>
