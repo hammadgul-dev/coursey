@@ -27,7 +27,7 @@ async function sessionValid(req: NextRequest) {
   }
 }
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   let token = await getToken({req, secret: process.env.NEXTAUTH_SECRET})
   let path = req.nextUrl.pathname || ""
   let role = (token?.role as string) || ""
