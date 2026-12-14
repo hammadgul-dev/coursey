@@ -133,6 +133,12 @@ export default function SignupPage() {
         return
       }
 
+      if (data?.verifyRequired === false) {
+        toast.success("Account Created, Please Log In")
+        router.replace("/login")
+        return
+      }
+
       toast.success("Account Created, Check Your Email")
       router.replace("/verify-email?email=" + encodeURIComponent(email))
     } catch {
