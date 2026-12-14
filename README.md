@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Coursey
 
-## Getting Started
+A text-based course platform where instructors build and publish courses, and students read, learn and track progress. Built end to end with Next.js, with AI tools for instructors, admins and students.
 
-First, run the development server:
+**Live demo:** https://coursey-flax.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Demo mode is on: email verification is switched off, so you can sign up with any valid email as a Student or an Instructor and log in right away. Forgot password emails are not sent in the demo.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Screenshots
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+|                            |                                    |
+| -------------------------- | ---------------------------------- |
+| ![Home](docs/home.png)     | ![Instructor](docs/instructor.png) |
+| ![Reader](docs/reader.png) | ![Student](docs/student.png)       |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features
 
-## Learn More
+**Roles:** Student, Instructor and Admin (admin is created by seed only).
 
-To learn more about Next.js, take a look at the following resources:
+**Instructor**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Create courses with modules, lessons and checkpoints, then submit for review
+- Readiness checklist, free preview lessons, cover upload
+- AI: description, learning points, course outline, lesson draft, checkpoint suggestions, cover title, pre-submit review
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Admin**
 
-## Deploy on Vercel
+- Review queue: publish, reject with a reason, or remove a course
+- AI quality score with caching, user list with ban and unban
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Student**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Course catalog with search, filters and pagination
+- Enroll, watchlist, reader with progress tracking, reviews
+- AI lesson chatbot (streaming), lesson summary and lesson quiz
+
+**Security**
+
+- NextAuth credentials with JWT, session invalidation through a token version
+- Forgot and reset password with hashed single use tokens, email verification
+- Rate limiting on login, signup and write routes (Upstash Redis)
+- Zod validation on every input, role and ownership checks on every API route
+- Sanitized markdown, image upload checks, security headers with a CSP
+
+## Tech Stack
+
+Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Framer Motion, PostgreSQL (Neon), Prisma, NextAuth, Zod, Cloudinary, Upstash Redis, Resend, Groq (AI), Vercel.
+
+## Run Locally
+
+1. Clone the repo and install packages: `npm install`
+2. Create `.env` and `.env.local` with the variables below
+3. Push the schema: `npx prisma db push`
+4. Seed the admin user: `npx prisma db seed`
+5. Start the app: `npm run dev`
+
+**Environment variables**
+
+- `DATABASE_URL`, `DIRECT_URL` (PostgreSQL)
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD` (used by the seed)
+- `NEXTAUTH_SECRET`, `NEXTAUTH_URL`
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+- `AI_PROVIDER`, `GROQ_API_KEY`
+- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
+- `RESEND_API_KEY`, `EMAIL_FROM`
+- `SKIP_EMAIL_VERIFY` (set to `true` for demo mode)
+
+## Author
+
+Hammad Gul, Full Stack Developer.
+[Portfolio](https://hammadgul-dev.github.io/portfolio/) | [LinkedIn](https://linkedin.com/in/hammadgul-dev) | [GitHub](https://github.com/hammadgul-dev)
