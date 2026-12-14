@@ -44,12 +44,23 @@ export async function POST(req: Request) {
       )
     }
 
+    let skipVerify = process.env.SKIP_EMAIL_VERIFY === "true"
     let passwordHash = await bcrypt.hash(password, 12)
 
     let user = await prisma.user.create({
-      data: {name, email, passwordHash, role},
+      data: {
+        name,
+        email,
+        passwordHash,
+        role,
+        emailVerified: skipVerify ? new Date() : null,
+      },
       select: {id: true, role: true},
     })
+
+    if (skipVerify) {
+      return NextResponse.json({user, verifyRequired: false}, {status: 201})
+    }
 
     await sendVerification(user.id, email).catch(() => false)
 
