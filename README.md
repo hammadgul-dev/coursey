@@ -4,7 +4,7 @@ A text-based course platform where instructors build and publish courses, and st
 
 **Live demo:** https://coursey-flax.vercel.app
 
-Demo mode is on: email verification is switched off, so you can sign up with any valid email as a Student or an Instructor and log in right away. Forgot password emails are not sent in the demo.
+Demo mode is on: email verification is switched off, so you can sign up with any valid email as a Student or an Instructor and log in right away. You can also continue with Google. Forgot password emails are not sent in the demo.
 
 ## Screenshots
 
@@ -36,7 +36,8 @@ Demo mode is on: email verification is switched off, so you can sign up with any
 
 **Security**
 
-- NextAuth credentials with JWT, session invalidation through a token version
+- NextAuth credentials and Google login with JWT, session invalidation through a token version
+- Google accounts are linked only when the Google email is verified, and admin accounts cannot use Google
 - Forgot and reset password with hashed single use tokens, email verification
 - Rate limiting on login, signup and write routes (Upstash Redis)
 - Zod validation on every input, role and ownership checks on every API route
@@ -63,6 +64,7 @@ Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Framer Motion, Postgr
 - `AI_PROVIDER`, `GROQ_API_KEY`
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
 - `RESEND_API_KEY`, `EMAIL_FROM`
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (Google login)
 - `SKIP_EMAIL_VERIFY` (set to `true` for demo mode)
 
 ## Author
