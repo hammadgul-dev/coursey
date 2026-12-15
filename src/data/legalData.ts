@@ -1,4 +1,4 @@
-export let legalUpdated = "December 3, 2026"
+export let legalUpdated = "December 15, 2026"
 
 export let termsSections = [
   {
@@ -82,7 +82,7 @@ export let privacySections = [
   {
     title: "Information We Collect",
     points: [
-      "Account details: name, email, role and a securely hashed password.",
+      "Account details: name, email, role and a securely hashed password. If you sign in with Google, we receive your name and email from Google and do not store a password.",
       "Optional profile details: headline, bio and avatar.",
       "Learning activity: enrollments, lesson progress, watchlist and reviews.",
       "Instructor content: courses, modules, lessons, checkpoints and cover images.",
@@ -101,7 +101,7 @@ export let privacySections = [
   {
     title: "Services We Use",
     paragraphs: [
-      "Coursey relies on a few trusted services to run: a PostgreSQL database host for storing data, Cloudinary for images, Resend for emails, Upstash for rate limiting, an AI provider for AI features, and a hosting provider for the website. These services only receive what they need to do their job.",
+      "Coursey relies on a few trusted services to run: a PostgreSQL database host for storing data, Cloudinary for images, Resend for emails, Upstash for rate limiting, an AI provider for AI features, and a hosting provider for the website, and Google for optional sign in. These services only receive what they need to do their job.",
     ],
   },
   {
