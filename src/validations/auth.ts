@@ -35,3 +35,7 @@ export let verifySchema = z.object({
     .length(64, "Invalid Or Expired Link")
     .regex(/^[a-f0-9]+$/, "Invalid Or Expired Link"),
 })
+
+export let chooseRoleSchema = z.object({
+  role: z.enum(["STUDENT", "INSTRUCTOR"], {message: "Please Choose A Role"}),
+})
