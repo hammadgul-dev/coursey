@@ -27,6 +27,9 @@ export async function POST(req: Request) {
       select: {passwordHash: true},
     })
     if (!account) return fail("User Not Found", 404)
+    if (!account.passwordHash) {
+      return fail("This Account Uses Google Login And Has No Password", 400)
+    }
 
     let valid = await bcrypt.compare(
       parsed.data.currentPassword,
