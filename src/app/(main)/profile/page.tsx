@@ -33,6 +33,7 @@ export default async function ProfilePage() {
     headline: user.headline,
     bio: user.bio,
     avatar: user.avatar,
+    hasPassword: user.hasPassword,
   }
 
   return (

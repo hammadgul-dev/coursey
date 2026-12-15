@@ -54,6 +54,7 @@ export default function ProfileForm({user}: {user: any}) {
   let [loggingOut, setLoggingOut] = useState(false)
 
   let isInstructor = user?.role === "INSTRUCTOR"
+  let hasPassword = user?.hasPassword !== false
   let avatar = user?.avatar || ""
 
   let initials = (name || "")
@@ -354,6 +355,28 @@ export default function ProfileForm({user}: {user: any}) {
                   Save Changes
                 </button>
               </div>
+            </div>
+          </motion.div>
+        ) : !hasPassword ? (
+          <motion.div
+            key="google"
+            initial={{opacity: 0, y: 8}}
+            animate={{opacity: 1, y: 0}}
+            exit={{opacity: 0, y: -8}}
+            transition={{duration: 0.2}}
+            className={`${cardCls} mt-4 flex items-start gap-3`}
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
+              <Lock className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="text-base font-semibold text-gray-900 dark:text-zinc-100">
+                You Sign In With Google
+              </h2>
+              <p className="mt-0.5 text-xs text-gray-500 dark:text-zinc-400">
+                Your account has no password, so there is nothing to change.
+                Google keeps your login secure.
+              </p>
             </div>
           </motion.div>
         ) : (

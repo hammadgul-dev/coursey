@@ -11,6 +11,7 @@ export async function getProfile(userId: string) {
       bio: true,
       avatar: true,
       banned: true,
+      passwordHash: true,
       createdAt: true,
     },
   })
@@ -26,6 +27,7 @@ export async function getProfile(userId: string) {
     headline: u.headline || "",
     bio: u.bio || "",
     avatar,
+    hasPassword: !!u.passwordHash,
     createdAt: u.createdAt,
   }
 }
