@@ -137,8 +137,25 @@ export default function SignupPage() {
       }
 
       if (data?.verifyRequired === false) {
-        toast.success("Account Created, Please Log In")
-        router.replace("/login")
+        let result: any = await signIn("credentials", {
+          email,
+          password,
+          redirect: false,
+        })
+
+        if (result?.error) {
+          toast.success("Account Created, Please Log In")
+          router.replace("/login")
+          return
+        }
+
+        toast.success("Account Created, Welcome To Coursey")
+        let target =
+          data?.user?.role === "INSTRUCTOR"
+            ? "/instructor-dashboard"
+            : "/student-dashboard"
+        router.replace(target)
+        router.refresh()
         return
       }
 
