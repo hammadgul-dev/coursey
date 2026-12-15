@@ -5,6 +5,7 @@ import toast from "react-hot-toast"
 import {motion} from "framer-motion"
 import {Check, Eye, EyeOff, GraduationCap, PencilLine} from "lucide-react"
 import {useRouter} from "next/navigation"
+import {signIn} from "next-auth/react"
 
 let roles = [
   {id: "student", label: "Student", icon: GraduationCap},
@@ -310,7 +311,7 @@ export default function SignupPage() {
           variants={item}
           whileTap={{scale: 0.98}}
           type="button"
-          onClick={() => toast("Google signup coming soon")}
+          onClick={() => signIn("google", {callbackUrl: "/login"})}
           className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-background text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4F46E5]/50 hover:shadow-md"
         >
           <GoogleIcon />
