@@ -35,6 +35,8 @@ function PasswordInput({value, onChange}: any) {
   return (
     <div className="relative">
       <input
+        name="new-password"
+        autoComplete="new-password"
         type={show ? "text" : "password"}
         value={value}
         onChange={onChange}
@@ -221,6 +223,8 @@ export default function SignupPage() {
         <motion.div variants={item}>
           <Field label="Email">
             <input
+              name="email"
+              autoComplete="email"
               type="email"
               value={form.email}
               onChange={(ev: any) => set("email", ev.target.value)}
