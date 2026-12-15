@@ -1,5 +1,5 @@
 "use client"
-import {useState} from "react"
+import {useEffect, useState} from "react"
 import Link from "next/link"
 import toast from "react-hot-toast"
 import {motion} from "framer-motion"
@@ -82,6 +82,17 @@ export default function LoginPage() {
   let [form, setForm] = useState<any>({email: "", password: ""})
 
   let set = (k: string, v: any) => setForm({...form, [k]: v})
+
+  useEffect(() => {
+    let code = new URLSearchParams(window.location.search).get("error") || ""
+    if (!code) return
+    let msg =
+      code === "Suspended"
+        ? "Your Account Has Been Suspended"
+        : "Google Login Failed, Try Again"
+    toast.error(msg)
+    window.history.replaceState(null, "", "/login")
+  }, [])
 
   let submit = async (ev: any) => {
     ev.preventDefault()
@@ -215,7 +226,7 @@ export default function LoginPage() {
           variants={item}
           whileTap={{scale: 0.98}}
           type="button"
-          onClick={() => toast("Google login coming soon")}
+          onClick={() => signIn("google", {callbackUrl: "/login"})}
           className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-background text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4F46E5]/50 hover:shadow-md"
         >
           <GoogleIcon />
