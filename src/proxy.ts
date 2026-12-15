@@ -31,6 +31,20 @@ export async function proxy(req: NextRequest) {
   let token = await getToken({req, secret: process.env.NEXTAUTH_SECRET})
   let path = req.nextUrl.pathname || ""
   let role = (token?.role as string) || ""
+  let pending = !!token && (token as any)?.roleChosen === false
+
+  if (path === "/choose-role") {
+    if (!token) return NextResponse.redirect(new URL("/login", req.url))
+    if (!pending) {
+      return NextResponse.redirect(new URL(dashboards[role] || "/", req.url))
+    }
+    return NextResponse.next()
+  }
+
+  if (pending) {
+    return NextResponse.redirect(new URL("/choose-role", req.url))
+  }
+
   let isAuthPage =
     path === "/login" ||
     path === "/signup" ||
@@ -70,6 +84,7 @@ export const config = {
     "/instructor-dashboard/:path*",
     "/admin-dashboard/:path*",
     "/profile/:path*",
+    "/choose-role",
     "/login",
     "/signup",
     "/forgot-password",
